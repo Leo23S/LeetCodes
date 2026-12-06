@@ -1,30 +1,32 @@
 /*
 ===============================================================================
 
-	LeetCode 515 - Maior Valor em Cada Linha da Árvore
-	( Find Largest Value in Each Tree Row )
+	LeetCode 179 - Maior Número ( Largest Number )
 
 	-------------------------------------------------------------------
 	ENUNCIADO ORIGINAL
 	-------------------------------------------------------------------
 
-	Dada a raiz de uma árvore binária, retorne um array com o maior
-	valor de cada linha da árvore ( indexado a partir de 0 ).
+	Dada uma lista de inteiros não negativos nums, organize-os de
+	forma que formem o maior número possível e retorne esse número.
+
+	Como o resultado pode ser muito grande, você precisa retornar uma
+	string em vez de um inteiro.
 
 	Exemplo 1:
 
-		Entrada: root = [1,3,2,5,3,null,9]
-		Saída: [1,3,9]
+		Entrada: nums = [10,2]
+		Saída: "210"
 
 	Exemplo 2:
 
-		Entrada: root = [1,2,3]
-		Saída: [1,3]
+		Entrada: nums = [3,30,34,5,9]
+		Saída: "9534330"
 
 	Restrições:
 
-		O número de nós na árvore está no intervalo [0, 10^4]
-		-2^31 <= Node.val <= 2^31 - 1
+		1 <= nums.length <= 100
+		0 <= nums[i] <= 10^9
 
 	-------------------------------------------------------------------
 	A PARTIR DAQUI NÃO FAZ PARTE DO ENUNCIADO ORIGINAL
@@ -35,15 +37,14 @@
 
 	POR ONDE COMEÇAR
 
-	Escreva sua solução dentro da função largestValues, mais abaixo
+	Escreva sua solução dentro da função largestNumber, mais abaixo
 	neste arquivo. É a função exigida pelo LeetCode.
 
-	O CABEÇALHO DA FUNÇÃO largestValues NÃO PODE SER ALTERADO: nome,
+	O CABEÇALHO DA FUNÇÃO largestNumber NÃO PODE SER ALTERADO: nome,
 	tipo de retorno e parâmetros devem permanecer exatamente como
-	estão. A struct TreeNode também é fornecida pelo LeetCode e não
-	deve ser alterada. O RESTO DO ARQUIVO PODE SER MODIFICADO a
-	vontade: crie funções auxiliares, structs, variáveis globais ou
-	o que mais precisar.
+	estão. O RESTO DO ARQUIVO PODE SER MODIFICADO a vontade: crie
+	funções auxiliares, structs, variáveis globais ou o que mais
+	precisar.
 
 	AVISO SOBRE OS TESTES
 
@@ -57,193 +58,142 @@
 
 	OBSERVAÇÕES SOBRE O ENUNCIADO
 
-	"Linha" é o mesmo que nível ou profundidade: a raiz é a linha 0,
-	os filhos dela são a linha 1, e assim por diante. O array de
-	saída tem um valor por linha, na ordem de cima para baixo.
+	Cada número de nums é usado inteiro: os dígitos de um número não
+	podem ser separados nem reordenados. O que muda é só a ordem em
+	que os números aparecem na concatenação.
 
-	A ÁRVORE PODE SER VAZIA ( root == NULL ), porque o intervalo de
-	nós começa em 0. Nesse caso a resposta é um array vazio e
-	*returnSize vale 0. O teste 3 cobre esse caso.
+	Cada nums[i] cabe em int ( 10^9 < 2147483647 ), mas o resultado
+	não cabe em nenhum tipo inteiro: com 100 números de até 10
+	dígitos, a resposta pode ter 1000 dígitos. Por isso o retorno é
+	uma string, alocada com malloc.
 
-	Node.val pode ser -2^31 ( INT_MIN ). Inicializar o maior de cada
-	linha com 0, -1 ou outro valor "bem pequeno" escolhido no chute
-	é um erro: existem linhas em que todos os valores são menores
-	que isso. Os testes 5 e 6 cobrem esse caso.
+	A resposta não pode ter zeros à esquerda. Se todos os números
+	forem zero, a resposta é "0", e não "00" ou "000". Os testes 4 e
+	5 cobrem esse caso; o teste 6 mostra que zeros junto de outros
+	números continuam aparecendo.
 
-	A árvore não é de busca: um valor maior pode estar em qualquer
-	lado, então não há como podar ramos.
+	Funções da biblioteca padrão do C ( stdio.h, stdlib.h e
+	string.h ) podem ser usadas.
 
-	Assim como em outros problemas do LeetCode em C, o tamanho do
-	array devolvido é informado pelo parâmetro returnSize, e não
-	pelo retorno da função.
+	COMO USAR O qsort
+
+	O qsort está em stdlib.h e ordena um array de qualquer tipo:
+
+		void qsort( void *base, size_t n, size_t tamanho,
+					int ( *comparar )( const void *, const void * ) );
+
+		base     - endereço do primeiro elemento do array
+		n        - quantidade de elementos
+		tamanho  - tamanho em bytes de UM elemento ( use sizeof )
+		comparar - função que você escreve e que diz a ordem
+
+	O qsort não sabe o tipo dos elementos. Para decidir a ordem, ele
+	chama a sua função de comparação passando dois ponteiros, a e b,
+	cada um apontando para um ELEMENTO do array. A função deve
+	retornar:
+
+		um valor negativo  ->  a deve vir antes de b
+		zero               ->  tanto faz a ordem entre a e b
+		um valor positivo  ->  a deve vir depois de b
+
+	Exemplo 1: ordenar inteiros em ordem crescente.
+
+		int CompararInt( const void *a, const void *b ) {
+			int x = *( const int * )a;
+			int y = *( const int * )b;
+			return ( x > y ) - ( x < y );
+		}
+
+		int v[] = { 5, 2, 9, 1 };
+		qsort( v, 4, sizeof( int ), CompararInt );    // v = {1,2,5,9}
+
+	Os ponteiros chegam como const void * e precisam ser convertidos
+	para o tipo certo antes de ler o valor. Evite retornar x - y:
+	com valores grandes a subtração estoura int.
+
+	Exemplo 2: ordenar um array de strings ( char * ) em ordem
+	alfabética.
+
+		int CompararStr( const void *a, const void *b ) {
+			const char *x = *( const char * const * )a;
+			const char *y = *( const char * const * )b;
+			return strcmp( x, y );
+		}
+
+		char *nomes[] = { "pera", "uva", "maca" };
+		qsort( nomes, 3, sizeof( char * ), CompararStr );
+		// nomes = { "maca", "pera", "uva" }
+
+	Atenção ao detalhe deste exemplo: o elemento do array é um
+	char *, então o ponteiro que a função recebe aponta para um
+	char *, ou seja, é um char **. Por isso há DOIS níveis de
+	ponteiro na conversão. Converter direto para const char * é um
+	erro comum: compila, mas compara lixo.
+
+	A ordem alfabética do exemplo 2 é só uma ilustração de como
+	ordenar strings. Ela não é, necessariamente, a ordem que este
+	problema pede: decidir o critério de comparação faz parte do
+	exercício.
 
 ===============================================================================
 */
 
 #include <stdio.h>
 #include <stdlib.h>
-
-/*
-	Struct fornecida pelo LeetCode.
-*/
-struct TreeNode {
-	int					val;
-	struct TreeNode *	left;
-	struct TreeNode *	right;
-};
+#include <string.h>
 
 /*
 ====================
-largestValues
+largestNumber
 
 	Assinatura exigida pelo LeetCode: NÃO ALTERE o cabeçalho abaixo
 	( nome, tipo de retorno e parâmetros ). Funções auxiliares podem
 	ser criadas livremente fora dela.
 
-	returnSize <- número de linhas da árvore
+	Devolve uma string alocada com malloc contendo o maior número.
 ====================
 */
-int *largestValues( struct TreeNode *root, int *returnSize ) {
-/* >>> ESCREVA SUA SOLUÇÃO AQUI DENTRO <<< */
-	int *res;
-	*returnSize = Altura(root);
-	if (root == NULL){
-		return NULL;
-	}else {
-		res = malloc (sizeof(int));
-		res[linha] = root->val;
-	}
-		if (root->left != NULL || root->right != NULL){
-			*returnSize +=1;
-			res[*returnSize - 1] = maiorValor(root);
-			
-		}
-	( void )root;
-	return res;
-}
-
-int Altura(struct TreeNode *root){
-	iEsq = 0;
-	iDir = 0;
-
-	if (root == NULL){
-		return 0;
-	}
-	iEsq = Altura(root->left);
-	iDir = Altura(root->right);
-
-	if (iEsq > iDir){
-		return iEsq;
-	}else{
-		return iDir;
-	}
-}
-int maiorValor(struct TreeNode *root){
-	int maior;
-		if (root->left != NULL && root->right != NULL){
-			if (root->left->val > root->right->val){
-				maior = maior = root->left->val;
-			}else{
-				maior = root->right->val;
+	int CompararStr( const void *a, const void *b ) {
+			const char *x = *( const char * const * )a;
+			const char *y = *( const char * const * )b;
+			int i;
+			for (i = 0; x[i] != '\0' && y[i] != '\0'; i++){
+				if (x[i] > y[i]){
+					return -1;
+				} else if (y[i] > x[i]){
+					return 1;
+				}
 			}
-		}else if (root->left == NULL && root->right != NULL){
-			maior = root->right->val;
-		}else if (root->left != NULL && root->right == NULL){
-			maior = root->left->val;
+			if (x[i] == '\0'){
+				return -1;
+			}else if (y[i] == '\0'){
+				return 1;
+			}else{
+				return 0;
+			}
 		}
-	return maior;
-}
-/*
-====================
-CriarArvore
 
-	Monta a árvore a partir da notação do LeetCode: os valores vêm
-	linha por linha, da esquerda para a direita, e NULO marca um
-	filho ausente. Como NULO precisa caber em int, usa-se um array
-	de marcas em paralelo: marca[i] == 0 significa ausente.
-====================
-*/
-#define NULO 0
-
-static struct TreeNode *CriarArvore( const int *vals, const char *presente,
-									 int n ) {
-	struct TreeNode **	nos;
-	struct TreeNode *	raiz;
-	int					i;
-	int					filho;
-
-	if ( n == 0 || !presente[0] ) {
-		return NULL;
+char *largestNumber( int *nums, int numsSize ) {
+/* >>> ESCREVA SUA SOLUÇÃO AQUI DENTRO <<< */
+	char **numeros;
+	numeros = malloc (sizeof(char *) * numsSize);
+	for (int i = 0; i < numsSize; i++){
+		// armazena nums[i] em numeros[i], porem convertido para char
 	}
 
-	nos = malloc( sizeof( struct TreeNode * ) * n );
-	for ( i = 0; i < n; i++ ) {
-		if ( presente[i] ) {
-			nos[i] = malloc( sizeof( struct TreeNode ) );
-			nos[i]->val = vals[i];
-			nos[i]->left = NULL;
-			nos[i]->right = NULL;
-		} else {
-			nos[i] = NULL;
-		}
+	//qsort( numeros, numsSize, sizeof( char * ), CompararStr );
+	
+	/*
+	for (int i = 0; i < numsSize; i++){
+		free(numeros[i]);
 	}
-
-	filho = 1;
-	for ( i = 0; i < n && filho < n; i++ ) {
-		if ( nos[i] == NULL ) {
-			continue;
-		}
-		if ( filho < n ) {
-			nos[i]->left = nos[filho];
-			filho++;
-		}
-		if ( filho < n ) {
-			nos[i]->right = nos[filho];
-			filho++;
-		}
-	}
-
-	raiz = nos[0];
-	free( nos );
-	return raiz;
-}
-
-/*
-====================
-LiberarArvore_r
-====================
-*/
-static void LiberarArvore_r( struct TreeNode *no ) {
-	if ( no == NULL ) {
-		return;
-	}
-	LiberarArvore_r( no->left );
-	LiberarArvore_r( no->right );
-	free( no );
-}
-
-/*
-====================
-ImprimirEntrada
-
-	Mostra a árvore na notação do LeetCode, com null nos ausentes.
-====================
-*/
-static void ImprimirEntrada( const int *vals, const char *presente, int n ) {
-	int		i;
-
-	printf( "[" );
-	for ( i = 0; i < n; i++ ) {
-		if ( presente[i] ) {
-			printf( "%d", vals[i] );
-		} else {
-			printf( "null" );
-		}
-		if ( i + 1 < n ) {
-			printf( "," );
-		}
-	}
-	printf( "]" );
+	free(numeros);
+	*/
+	( void )nums;
+	( void )numsSize;
+	char *res = malloc( 2 );
+	strcpy( res, "?" );
+	return res;
 }
 
 /*
@@ -265,52 +215,30 @@ static void ImprimirArray( const int *a, int n ) {
 ====================
 RodarTeste
 
-	Compara o retorno de largestValues com o resultado esperado
-	hard-coded. Confere o tamanho devolvido em returnSize e depois
-	valor por valor.
+	Compara o retorno de largestNumber com o resultado esperado
+	hard-coded.
 ====================
 */
-static int RodarTeste( int num, const int *vals, const char *presente, int n,
-					   const int *esperado, int nEsp ) {
-	struct TreeNode *	raiz;
-	int *				res;
-	int					tam;
-	int					ok;
-	int					i;
+static int RodarTeste( int num, const int *entrada, int n,
+					   const char *esperado ) {
+	int *	nums;
+	char *	res;
+	int		ok;
 
-	raiz = CriarArvore( vals, presente, n );
+	/* cópia defensiva: a função recebe int * não-const */
+	nums = malloc( sizeof( int ) * n );
+	memcpy( nums, entrada, sizeof( int ) * n );
 
-	tam = -1;
-	res = largestValues( raiz, &tam );
+	res = largestNumber( nums, n );
+	ok = ( res != NULL && strcmp( res, esperado ) == 0 );
 
-	ok = ( tam == nEsp );
-	if ( ok ) {
-		for ( i = 0; i < nEsp; i++ ) {
-			if ( res == NULL || res[i] != esperado[i] ) {
-				ok = 0;
-				break;
-			}
-		}
-	}
-
-	printf( "Teste %2d: root = ", num );
-	ImprimirEntrada( vals, presente, n );
-	printf( "\n  esperado = " );
-	ImprimirArray( esperado, nEsp );
-	printf( "\n  obtido   = " );
-	if ( tam < 0 ) {
-		printf( "( returnSize nao foi definido )" );
-	} else if ( res == NULL && tam == 0 ) {
-		printf( "[]" );
-	} else if ( res == NULL ) {
-		printf( "( NULL com returnSize = %d )", tam );
-	} else {
-		ImprimirArray( res, tam );
-	}
-	printf( "  ->  %s\n\n", ok ? "OK" : "FALHOU" );
+	printf( "Teste %2d: nums = ", num );
+	ImprimirArray( entrada, n );
+	printf( "\n  esperado = \"%s\"\n  obtido   = \"%s\"  ->  %s\n\n",
+			esperado, res != NULL ? res : "(NULL)", ok ? "OK" : "FALHOU" );
 
 	free( res );
-	LiberarArvore_r( raiz );
+	free( nums );
 	return ok;
 }
 
@@ -322,72 +250,50 @@ main
 int main( void ) {
 	int		passou;
 
-	/* Teste 1: exemplo 1 do enunciado - [1,3,2,5,3,null,9] */
-	int		v1[] = { 1, 3, 2, 5, 3, NULO, 9 };
-	char	p1[] = { 1, 1, 1, 1, 1, 0, 1 };
-	int		e1[] = { 1, 3, 9 };
+	/* Teste 1: exemplo 1 do enunciado */
+	int		t1[] = { 10, 2 };
 
-	/* Teste 2: exemplo 2 do enunciado - [1,2,3] */
-	int		v2[] = { 1, 2, 3 };
-	char	p2[] = { 1, 1, 1 };
-	int		e2[] = { 1, 3 };
+	/* Teste 2: exemplo 2 do enunciado */
+	int		t2[] = { 3, 30, 34, 5, 9 };
 
-	/* Teste 3: ÁRVORE VAZIA - resposta vazia e returnSize = 0 */
-	int		v3[] = { NULO };
-	char	p3[] = { 0 };
-	int		e3[] = { 0 };
+	/* Teste 3: um único número */
+	int		t3[] = { 1 };
 
-	/* Teste 4: um único nó */
-	int		v4[] = { 5 };
-	char	p4[] = { 1 };
-	int		e4[] = { 5 };
+	/* Teste 4: todos zero - a resposta é "0", não "00" */
+	int		t4[] = { 0, 0 };
 
-	/* Teste 5: nó único com INT_MIN - quebra quem inicializa com 0 */
-	int		v5[] = { -2147483647 - 1 };
-	char	p5[] = { 1 };
-	int		e5[] = { -2147483647 - 1 };
+	/* Teste 5: um único zero */
+	int		t5[] = { 0 };
 
-	/* Teste 6: linha inteira com INT_MIN */
-	int		v6[] = { 1, -2147483647 - 1, -2147483647 - 1 };
-	char	p6[] = { 1, 1, 1 };
-	int		e6[] = { 1, -2147483647 - 1 };
+	/* Teste 6: zeros junto de outro número continuam na resposta */
+	int		t6[] = { 0, 0, 1 };
 
-	/* Teste 7: árvore degenerada só para a esquerda */
-	int		v7[] = { 1, 2, NULO, 3, NULO, 4 };
-	char	p7[] = { 1, 1, 0, 1, 0, 1 };
-	int		e7[] = { 1, 2, 3, 4 };
+	/* Teste 7: prefixo comum - "3" e "30" */
+	int		t7[] = { 3, 30 };
 
-	/* Teste 8: árvore degenerada só para a direita */
-	int		v8[] = { 1, NULO, 2, NULO, 3, NULO, 4 };
-	char	p8[] = { 1, 0, 1, 0, 1, 0, 1 };
-	int		e8[] = { 1, 2, 3, 4 };
+	/* Teste 8: prefixo comum mais longo - "12" e "121" */
+	int		t8[] = { 12, 121 };
 
-	/* Teste 9: maior da última linha está no ramo da direita */
-	int		v9[] = { 10, 5, 15, 3, 7, NULO, 18 };
-	char	p9[] = { 1, 1, 1, 1, 1, 0, 1 };
-	int		e9[] = { 10, 15, 18 };
+	/* Teste 9: valores no limite das restrições ( 10^9 ) */
+	int		t9[] = { 999999999, 1000000000 };
 
-	/* Teste 10: valores negativos e zero misturados */
-	int		v10[] = { 0, -1, -2, -3, -4, -5, -6 };
-	char	p10[] = { 1, 1, 1, 1, 1, 1, 1 };
-	int		e10[] = { 0, -1, -3 };
+	/* Teste 10: caso maior com vários números de 3 e 4 dígitos */
+	int		t10[] = { 824, 938, 1399, 5607, 6973, 5703, 9609, 4398, 8247 };
 
 	passou = 0;
-	passou += RodarTeste(  1, v1,  p1,  7, e1,  3 );
-	passou += RodarTeste(  2, v2,  p2,  3, e2,  2 );
-	passou += RodarTeste(  3, v3,  p3,  1, e3,  0 );
-	passou += RodarTeste(  4, v4,  p4,  1, e4,  1 );
-	passou += RodarTeste(  5, v5,  p5,  1, e5,  1 );
-	passou += RodarTeste(  6, v6,  p6,  3, e6,  2 );
-	passou += RodarTeste(  7, v7,  p7,  6, e7,  4 );
-	passou += RodarTeste(  8, v8,  p8,  7, e8,  4 );
-	passou += RodarTeste(  9, v9,  p9,  7, e9,  3 );
-	passou += RodarTeste( 10, v10, p10, 7, e10, 3 );
+	passou += RodarTeste(  1, t1,  2, "210" );
+	passou += RodarTeste(  2, t2,  5, "9534330" );
+	passou += RodarTeste(  3, t3,  1, "1" );
+	passou += RodarTeste(  4, t4,  2, "0" );
+	passou += RodarTeste(  5, t5,  1, "0" );
+	passou += RodarTeste(  6, t6,  3, "100" );
+	passou += RodarTeste(  7, t7,  2, "330" );
+	passou += RodarTeste(  8, t8,  2, "12121" );
+	passou += RodarTeste(  9, t9,  2, "9999999991000000000" );
+	passou += RodarTeste( 10, t10, 9, "9609938824824769735703560743981399" );
 
 	/* Adicione aqui seus próprios casos de teste, no mesmo formato:
-	   um array de valores, um array de marcas ( 1 = presente,
-	   0 = null ) e o array esperado:
-	   passou += RodarTeste( 11, vals, presente, n, esperado, nEsp );
+	   passou += RodarTeste( 11, arrayNums, tamanho, "resultado esperado" );
 	   Lembre de ajustar o total impresso e a condição do return. */
 
 	printf( "Resultado final: %d/10 testes passaram\n", passou );
